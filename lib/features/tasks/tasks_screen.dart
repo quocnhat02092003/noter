@@ -5,6 +5,7 @@ import '../../app/design.dart';
 import '../../core/enums.dart';
 import '../../shared/empty_state.dart';
 import '../../shared/section_header.dart';
+import 'stats_screen.dart';
 import 'task_providers.dart';
 import 'widgets/task_tile.dart';
 
@@ -43,6 +44,7 @@ class TasksScreen extends ConsumerWidget {
                         ref.read(taskFilterProvider.notifier).state = c,
                   ),
                 ),
+                const SliverToBoxAdapter(child: _TagFilterBar()),
                 if (list.isEmpty)
                   const SliverFillRemaining(
                     hasScrollBody: false,
@@ -56,7 +58,11 @@ class TasksScreen extends ConsumerWidget {
                   if (open.isNotEmpty)
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(
-                          Insets.gutter, Insets.md, Insets.gutter, 0),
+                        Insets.gutter,
+                        Insets.md,
+                        Insets.gutter,
+                        0,
+                      ),
                       sliver: SliverList.builder(
                         itemCount: open.length,
                         itemBuilder: (_, i) => TaskTile(task: open[i]),
@@ -70,8 +76,9 @@ class TasksScreen extends ConsumerWidget {
                       ),
                     ),
                     SliverPadding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: Insets.gutter),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Insets.gutter,
+                      ),
                       sliver: SliverList.builder(
                         itemCount: done.length,
                         itemBuilder: (_, i) => TaskTile(task: done[i]),
@@ -108,18 +115,37 @@ class _TasksHeader extends StatelessWidget {
     final total = openCount + doneCount;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          Insets.gutter, Insets.lg, Insets.gutter, Insets.sm),
+        Insets.gutter,
+        Insets.lg,
+        Insets.gutter,
+        Insets.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Công việc', style: theme.textTheme.headlineMedium),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Công việc',
+                  style: theme.textTheme.headlineMedium,
+                ),
+              ),
+              IconButton.filledTonal(
+                tooltip: 'Thống kê',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const StatsScreen()),
+                ),
+                icon: const Icon(Icons.insights_rounded),
+              ),
+            ],
+          ),
           const Gap(Insets.xs),
           Text(
-            total == 0
-                ? 'Chưa có việc nào'
-                : 'Hoàn thành $doneCount / $total',
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            total == 0 ? 'Chưa có việc nào' : 'Hoàn thành $doneCount / $total',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           if (total > 0) ...[
             const Gap(Insets.md),
@@ -175,6 +201,39 @@ class _FilterBar extends StatelessWidget {
   }
 }
 
+/// Horizontal tag filter, shown only when at least one tag is in use.
+class _TagFilterBar extends ConsumerWidget {
+  const _TagFilterBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tags = ref.watch(allTagsProvider).valueOrNull ?? const [];
+    if (tags.isEmpty) return const SizedBox.shrink();
+    final selected = ref.watch(tagFilterProvider);
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(Insets.gutter, 0, Insets.gutter, 4),
+        children: [
+          _Pill(
+            label: 'Mọi thẻ',
+            selected: selected == null,
+            onTap: () => ref.read(tagFilterProvider.notifier).state = null,
+          ),
+          for (final t in tags)
+            _Pill(
+              label: '#$t',
+              selected: selected == t,
+              onTap: () => ref.read(tagFilterProvider.notifier).state =
+                  selected == t ? null : t,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Pill extends StatelessWidget {
   const _Pill({
     required this.label,
@@ -200,7 +259,9 @@ class _Pill extends StatelessWidget {
           curve: Motion.standard,
           decoration: BoxDecoration(
             color: selected
-                ? accent.withValues(alpha: theme.brightness == Brightness.dark ? 0.28 : 0.16)
+                ? accent.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.28 : 0.16,
+                  )
                 : theme.colorScheme.surfaceContainerLow,
             borderRadius: Radii.brPill,
             border: Border.all(
@@ -216,7 +277,9 @@ class _Pill extends StatelessWidget {
               onTap: onTap,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: Insets.lg, vertical: Insets.sm),
+                  horizontal: Insets.lg,
+                  vertical: Insets.sm,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -225,7 +288,9 @@ class _Pill extends StatelessWidget {
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                            color: accent, shape: BoxShape.circle),
+                          color: accent,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                       const Gap(Insets.sm),
                     ],
@@ -234,11 +299,12 @@ class _Pill extends StatelessWidget {
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: selected
                             ? (theme.brightness == Brightness.dark
-                                ? theme.colorScheme.onSurface
-                                : accent)
+                                  ? theme.colorScheme.onSurface
+                                  : accent)
                             : theme.colorScheme.onSurfaceVariant,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ],

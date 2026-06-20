@@ -39,11 +39,15 @@ class AppTheme {
       surface: bg,
       surfaceContainerLowest: isDark ? const Color(0xFF0C0F0E) : Colors.white,
       surfaceContainerLow: card,
-      surfaceContainer: isDark ? const Color(0xFF1E2322) : const Color(0xFFEFF2F1),
-      surfaceContainerHigh:
-          isDark ? const Color(0xFF252B29) : const Color(0xFFE8ECEA),
-      surfaceContainerHighest:
-          isDark ? const Color(0xFF2C3331) : const Color(0xFFE1E6E4),
+      surfaceContainer: isDark
+          ? const Color(0xFF1E2322)
+          : const Color(0xFFEFF2F1),
+      surfaceContainerHigh: isDark
+          ? const Color(0xFF252B29)
+          : const Color(0xFFE8ECEA),
+      surfaceContainerHighest: isDark
+          ? const Color(0xFF2C3331)
+          : const Color(0xFFE1E6E4),
     );
 
     final textTheme = _textTheme(brightness, colorScheme);
@@ -73,8 +77,9 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: textTheme.titleLarge,
-        systemOverlayStyle:
-            isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        systemOverlayStyle: isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -91,22 +96,29 @@ class AppTheme {
             : Colors.white.withValues(alpha: 0.94),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: colorScheme.primary.withValues(alpha: isDark ? 0.28 : 0.16),
-        indicatorShape:
-            const RoundedRectangleBorder(borderRadius: Radii.brPill),
+        indicatorColor: colorScheme.primary.withValues(
+          alpha: isDark ? 0.28 : 0.16,
+        ),
+        indicatorShape: const RoundedRectangleBorder(
+          borderRadius: Radii.brPill,
+        ),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 24,
-            color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+            color: selected
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return textTheme.labelMedium!.copyWith(
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+            color: selected
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant,
           );
         }),
       ),
@@ -122,8 +134,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colorScheme.surfaceContainer.withValues(alpha: 0.6),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: const OutlineInputBorder(
           borderRadius: Radii.brMd,
           borderSide: BorderSide.none,
@@ -140,9 +154,10 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 52),
-          textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-          shape:
-              const RoundedRectangleBorder(borderRadius: Radii.brMd),
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          shape: const RoundedRectangleBorder(borderRadius: Radii.brMd),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -150,15 +165,13 @@ class AppTheme {
           minimumSize: const Size(0, 52),
           side: BorderSide(color: colorScheme.outlineVariant),
           textStyle: textTheme.labelLarge,
-          shape:
-              const RoundedRectangleBorder(borderRadius: Radii.brMd),
+          shape: const RoundedRectangleBorder(borderRadius: Radii.brMd),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           textStyle: textTheme.labelLarge,
-          shape:
-              const RoundedRectangleBorder(borderRadius: Radii.brSm),
+          shape: const RoundedRectangleBorder(borderRadius: Radii.brSm),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -174,8 +187,7 @@ class AppTheme {
         showDragHandle: true,
         dragHandleColor: colorScheme.outlineVariant,
         shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -187,8 +199,9 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: colorScheme.inverseSurface,
-        contentTextStyle:
-            textTheme.bodyMedium?.copyWith(color: colorScheme.onInverseSurface),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: colorScheme.onInverseSurface,
+        ),
         shape: const RoundedRectangleBorder(borderRadius: Radii.brMd),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
@@ -201,8 +214,7 @@ class AppTheme {
       ),
       listTileTheme: ListTileThemeData(
         shape: const RoundedRectangleBorder(borderRadius: Radii.brMd),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
       dividerTheme: DividerThemeData(
         color: outlineSoft,
@@ -221,8 +233,9 @@ class AppTheme {
           color: colorScheme.inverseSurface,
           borderRadius: Radii.brSm,
         ),
-        textStyle:
-            textTheme.bodySmall?.copyWith(color: colorScheme.onInverseSurface),
+        textStyle: textTheme.bodySmall?.copyWith(
+          color: colorScheme.onInverseSurface,
+        ),
       ),
     );
   }
@@ -232,30 +245,29 @@ class AppTheme {
     final base = brightness == Brightness.dark
         ? Typography.material2021().white
         : Typography.material2021().black;
-    return base.copyWith(
-      headlineMedium: base.headlineMedium?.copyWith(
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
-        height: 1.15,
-      ),
-      headlineSmall: base.headlineSmall?.copyWith(
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
-      ),
-      titleLarge: base.titleLarge?.copyWith(
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-      ),
-      titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-      bodyLarge: base.bodyLarge?.copyWith(height: 1.35),
-      bodyMedium: base.bodyMedium?.copyWith(height: 1.4),
-      labelLarge: base.labelLarge?.copyWith(
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.1,
-      ),
-    ).apply(
-      bodyColor: scheme.onSurface,
-      displayColor: scheme.onSurface,
-    );
+    return base
+        .copyWith(
+          headlineMedium: base.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
+            height: 1.15,
+          ),
+          headlineSmall: base.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+          ),
+          titleLarge: base.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+          ),
+          titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          bodyLarge: base.bodyLarge?.copyWith(height: 1.35),
+          bodyMedium: base.bodyMedium?.copyWith(height: 1.4),
+          labelLarge: base.labelLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.1,
+          ),
+        )
+        .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
   }
 }

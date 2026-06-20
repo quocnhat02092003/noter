@@ -15,9 +15,7 @@ void openNote(BuildContext context, NoteRow note) {
     );
   } else {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => TextNoteEditor(noteId: note.id),
-      ),
+      MaterialPageRoute<void>(builder: (_) => TextNoteEditor(noteId: note.id)),
     );
   }
 }

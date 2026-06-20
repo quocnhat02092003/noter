@@ -42,8 +42,10 @@ class _SharedAxisTransition extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enter = CurvedAnimation(parent: animation, curve: Motion.emphasized);
-    final leave =
-        CurvedAnimation(parent: secondaryAnimation, curve: Motion.emphasized);
+    final leave = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Motion.emphasized,
+    );
 
     final slideIn = Tween<Offset>(
       begin: const Offset(0.06, 0),
@@ -96,10 +98,7 @@ class FadeThroughSwitcher extends StatelessWidget {
       },
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: Alignment.topCenter,
-        children: [
-          ...previousChildren,
-          ?currentChild,
-        ],
+        children: [...previousChildren, ?currentChild],
       ),
       child: child,
     );

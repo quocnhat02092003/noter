@@ -60,10 +60,7 @@ class EmptyState extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              if (action != null) ...[
-                const Gap(Insets.xl),
-                action!,
-              ],
+              if (action != null) ...[const Gap(Insets.xl), action!],
             ],
           ),
         ),

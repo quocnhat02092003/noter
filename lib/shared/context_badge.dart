@@ -16,7 +16,10 @@ class ContextBadge extends StatelessWidget {
     final color = context.color;
     final theme = Theme.of(c);
     final tint = theme.brightness == Brightness.dark
-        ? Color.alphaBlend(color.withValues(alpha: 0.22), theme.colorScheme.surface)
+        ? Color.alphaBlend(
+            color.withValues(alpha: 0.22),
+            theme.colorScheme.surface,
+          )
         : color.withValues(alpha: 0.12);
     return Container(
       padding: EdgeInsets.fromLTRB(showIcon ? 7 : 10, 4, 10, 4),
@@ -62,8 +65,7 @@ class ContextDot extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration:
-          BoxDecoration(color: context.color, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: context.color, shape: BoxShape.circle),
     );
   }
 }

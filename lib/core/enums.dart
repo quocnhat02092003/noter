@@ -96,6 +96,118 @@ enum Priority {
   }
 }
 
+/// How often a task regenerates itself after being completed.
+enum Recurrence {
+  none,
+  daily,
+  weekly,
+  monthly;
+
+  String get label {
+    switch (this) {
+      case Recurrence.none:
+        return 'Không lặp';
+      case Recurrence.daily:
+        return 'Hằng ngày';
+      case Recurrence.weekly:
+        return 'Hằng tuần';
+      case Recurrence.monthly:
+        return 'Hằng tháng';
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case Recurrence.none:
+        return Icons.block_rounded;
+      case Recurrence.daily:
+        return Icons.today_rounded;
+      case Recurrence.weekly:
+        return Icons.view_week_rounded;
+      case Recurrence.monthly:
+        return Icons.calendar_month_rounded;
+    }
+  }
+
+  /// Next due date after [from], or null for [Recurrence.none].
+  DateTime? next(DateTime from) {
+    switch (this) {
+      case Recurrence.none:
+        return null;
+      case Recurrence.daily:
+        return DateTime(from.year, from.month, from.day + 1, from.hour, from.minute);
+      case Recurrence.weekly:
+        return DateTime(from.year, from.month, from.day + 7, from.hour, from.minute);
+      case Recurrence.monthly:
+        return DateTime(from.year, from.month + 1, from.day, from.hour, from.minute);
+    }
+  }
+}
+
+/// Background ruling drawn behind ink on the handwriting canvas.
+enum PaperStyle {
+  plain,
+  grid,
+  lined,
+  dotted;
+
+  String get label {
+    switch (this) {
+      case PaperStyle.plain:
+        return 'Trắng';
+      case PaperStyle.grid:
+        return 'Caro';
+      case PaperStyle.lined:
+        return 'Kẻ dòng';
+      case PaperStyle.dotted:
+        return 'Chấm bi';
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case PaperStyle.plain:
+        return Icons.crop_portrait_rounded;
+      case PaperStyle.grid:
+        return Icons.grid_4x4_rounded;
+      case PaperStyle.lined:
+        return Icons.notes_rounded;
+      case PaperStyle.dotted:
+        return Icons.more_horiz_rounded;
+    }
+  }
+}
+
+/// Writing instrument for an ink stroke. Drives rendering (opacity/blend) and
+/// the perfect_freehand options used to build the outline.
+enum InkTool {
+  pen,
+  highlighter,
+  pencil;
+
+  String get label {
+    switch (this) {
+      case InkTool.pen:
+        return 'Bút mực';
+      case InkTool.highlighter:
+        return 'Dạ quang';
+      case InkTool.pencil:
+        return 'Bút chì';
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case InkTool.pen:
+        return Icons.edit_rounded;
+      case InkTool.highlighter:
+        return Icons.brush_rounded;
+      case InkTool.pencil:
+        return Icons.create_outlined;
+    }
+  }
+}
+
 enum NoteType {
   text,
   ink,

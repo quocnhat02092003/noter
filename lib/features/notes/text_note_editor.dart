@@ -65,7 +65,9 @@ class _TextNoteEditorState extends ConsumerState<TextNoteEditor> {
     if (quill == null) return;
     final delta = jsonEncode(quill.document.toDelta().toJson());
     final preview = quill.document.toPlainText().trim();
-    await ref.read(noteRepositoryProvider).update(
+    await ref
+        .read(noteRepositoryProvider)
+        .update(
           widget.noteId,
           title: _titleCtrl.text.trim(),
           contentText: delta,
@@ -170,8 +172,6 @@ class _TextNoteEditorState extends ConsumerState<TextNoteEditor> {
 /// Helper to navigate to the editor for a given note.
 void openTextNote(BuildContext context, NoteRow note) {
   Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => TextNoteEditor(noteId: note.id),
-    ),
+    MaterialPageRoute<void>(builder: (_) => TextNoteEditor(noteId: note.id)),
   );
 }

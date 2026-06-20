@@ -9,9 +9,16 @@ final notesProvider = StreamProvider<List<NoteRow>>((ref) {
 });
 
 /// Ink strokes for a single note, keyed by note id.
-final strokesProvider =
-    StreamProvider.family<List<InkStrokeRow>, String>((ref, noteId) {
+final strokesProvider = StreamProvider.family<List<InkStrokeRow>, String>((
+  ref,
+  noteId,
+) {
   return ref.watch(noteRepositoryProvider).watchStrokes(noteId);
+});
+
+/// A single note (reactive), keyed by note id.
+final noteByIdProvider = StreamProvider.family<NoteRow?, String>((ref, noteId) {
+  return ref.watch(noteRepositoryProvider).watchNote(noteId);
 });
 
 /// Current note search query.
@@ -24,13 +31,17 @@ final noteSearchResultsProvider = StreamProvider<List<NoteRow>>((ref) {
 });
 
 /// Tasks linked to a note (backlinks), keyed by note id.
-final tasksForNoteProvider =
-    StreamProvider.family<List<TaskRow>, String>((ref, noteId) {
+final tasksForNoteProvider = StreamProvider.family<List<TaskRow>, String>((
+  ref,
+  noteId,
+) {
   return ref.watch(linkRepositoryProvider).watchTasksForNote(noteId);
 });
 
 /// Notes linked to a task, keyed by task id.
-final notesForTaskProvider =
-    StreamProvider.family<List<NoteRow>, String>((ref, taskId) {
+final notesForTaskProvider = StreamProvider.family<List<NoteRow>, String>((
+  ref,
+  taskId,
+) {
   return ref.watch(linkRepositoryProvider).watchNotesForTask(taskId);
 });

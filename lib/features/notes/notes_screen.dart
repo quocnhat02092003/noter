@@ -49,16 +49,20 @@ class NotesScreen extends ConsumerWidget {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(Insets.gutter, Insets.md,
-                        Insets.gutter, Insets.scrollBottom),
+                    padding: const EdgeInsets.fromLTRB(
+                      Insets.gutter,
+                      Insets.md,
+                      Insets.gutter,
+                      Insets.scrollBottom,
+                    ),
                     sliver: SliverGrid.builder(
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: Insets.md,
-                        crossAxisSpacing: Insets.md,
-                        childAspectRatio: 0.82,
-                      ),
+                            crossAxisCount: 2,
+                            mainAxisSpacing: Insets.md,
+                            crossAxisSpacing: Insets.md,
+                            childAspectRatio: 0.82,
+                          ),
                       itemCount: list.length,
                       itemBuilder: (_, i) => _NoteCard(note: list[i]),
                     ),
@@ -83,7 +87,11 @@ class _NotesHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          Insets.gutter, Insets.lg, Insets.gutter, Insets.sm),
+        Insets.gutter,
+        Insets.lg,
+        Insets.gutter,
+        Insets.sm,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -124,8 +132,8 @@ class _NoteCard extends ConsumerWidget {
     final isInk = note.type == NoteType.ink;
     final body = isInk
         ? (note.ocrText?.trim().isNotEmpty == true
-            ? note.ocrText!.trim()
-            : 'Bản vẽ tay')
+              ? note.ocrText!.trim()
+              : 'Bản vẽ tay')
         : (preview?.isNotEmpty == true ? preview! : 'Ghi chú trống');
 
     return Material(
@@ -181,7 +189,8 @@ class _NoteCard extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
-                    fontStyle: (isInk && note.ocrText?.trim().isNotEmpty != true)
+                    fontStyle:
+                        (isInk && note.ocrText?.trim().isNotEmpty != true)
                         ? FontStyle.italic
                         : null,
                   ),
@@ -204,11 +213,13 @@ class _NoteCard extends ConsumerWidget {
         content: const Text('Ghi chú sẽ bị xoá khỏi danh sách.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Huỷ')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Huỷ'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Xoá')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Xoá'),
+          ),
         ],
       ),
     );
@@ -242,7 +253,11 @@ Future<void> showCreateNoteSheet(BuildContext context, WidgetRef ref) async {
 
           return Padding(
             padding: const EdgeInsets.fromLTRB(
-                Insets.gutter, Insets.xs, Insets.gutter, Insets.xxxl),
+              Insets.gutter,
+              Insets.xs,
+              Insets.gutter,
+              Insets.xxxl,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,9 +279,11 @@ Future<void> showCreateNoteSheet(BuildContext context, WidgetRef ref) async {
                     for (final c in TaskContext.values)
                       ChoiceChip(
                         label: Text(c.label),
-                        avatar: Icon(c.icon,
-                            size: 18,
-                            color: selected == c ? c.color : null),
+                        avatar: Icon(
+                          c.icon,
+                          size: 18,
+                          color: selected == c ? c.color : null,
+                        ),
                         selected: selected == c,
                         selectedColor: c.color.withValues(alpha: 0.16),
                         onSelected: (_) => setSheetState(() => selected = c),

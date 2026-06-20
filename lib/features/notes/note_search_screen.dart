@@ -87,14 +87,16 @@ class _NoteSearchScreenState extends ConsumerState<NoteSearchScreen> {
           }
           return ListView.separated(
             padding: const EdgeInsets.symmetric(
-                horizontal: Insets.gutter, vertical: Insets.md),
+              horizontal: Insets.gutter,
+              vertical: Insets.md,
+            ),
             itemCount: list.length,
             separatorBuilder: (_, _) => const Gap(Insets.sm),
             itemBuilder: (_, i) {
               final note = list[i];
               final accent = note.context.color;
-              final preview =
-                  (note.contentPreview ?? note.ocrText ?? '').trim();
+              final preview = (note.contentPreview ?? note.ocrText ?? '')
+                  .trim();
               return Material(
                 color: theme.colorScheme.surfaceContainerLow,
                 borderRadius: Radii.brMd,

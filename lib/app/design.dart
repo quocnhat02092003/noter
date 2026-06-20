@@ -73,16 +73,8 @@ class Shadows {
       ];
     }
     return const [
-      BoxShadow(
-        color: Color(0x0F1A1A1A),
-        blurRadius: 18,
-        offset: Offset(0, 8),
-      ),
-      BoxShadow(
-        color: Color(0x0A1A1A1A),
-        blurRadius: 2,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x0F1A1A1A), blurRadius: 18, offset: Offset(0, 8)),
+      BoxShadow(color: Color(0x0A1A1A1A), blurRadius: 2, offset: Offset(0, 1)),
     ];
   }
 }

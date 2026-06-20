@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -25,10 +25,8 @@ class TodayScreen extends ConsumerWidget {
           error: (e, _) => Center(child: Text('Lỗi: $e')),
           data: (list) {
             final now = DateTime.now();
-            final overdue =
-                list.where((t) => t.dueAt!.isBefore(now)).toList();
-            final today =
-                list.where((t) => !t.dueAt!.isBefore(now)).toList();
+            final overdue = list.where((t) => t.dueAt!.isBefore(now)).toList();
+            final today = list.where((t) => !t.dueAt!.isBefore(now)).toList();
 
             return CustomScrollView(
               slivers: [
@@ -43,9 +41,9 @@ class TodayScreen extends ConsumerWidget {
                     hasScrollBody: false,
                     child: EmptyState(
                       icon: Icons.wb_sunny_rounded,
-                      title: 'Một ngày thảnh thơi',
+                      title: 'Một ngày thành thái',
                       message:
-                          'Không có việc nào quá hạn hay đến hạn hôm nay. 🎉',
+                          'Không có việc nào đến hạn hôm nay. Hãy tận hưởng ngày của bạn nhé!',
                     ),
                   )
                 else ...[
@@ -88,7 +86,11 @@ class _TodayHeader extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          Insets.gutter, Insets.lg, Insets.gutter, Insets.sm),
+        Insets.gutter,
+        Insets.lg,
+        Insets.gutter,
+        Insets.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -225,7 +227,9 @@ class _TaskGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(child: SectionHeader(title: title, count: count)),
+        SliverToBoxAdapter(
+          child: SectionHeader(title: title, count: count),
+        ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: Insets.gutter),
           sliver: SliverList.builder(

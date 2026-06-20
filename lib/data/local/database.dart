@@ -24,6 +24,27 @@ class Tasks extends Table {
       intEnum<Priority>().withDefault(const Constant(1))();
   DateTimeColumn get dueAt => dateTime().nullable()();
   DateTimeColumn get remindAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  IntColumn get recurrence =>
+      intEnum<Recurrence>().withDefault(const Constant(0))();
+  TextColumn get tags => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A checklist item belonging to a [Tasks] row.
+@DataClassName('SubtaskRow')
+class Subtasks extends Table {
+  TextColumn get id => text()();
+  TextColumn get taskId =>
+      text().references(Tasks, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
@@ -47,6 +68,9 @@ class Notes extends Table {
   TextColumn get contentPreview => text().nullable()();
   TextColumn get ocrText => text().nullable()();
   IntColumn get context => intEnum<TaskContext>()();
+  TextColumn get tags => text().nullable()();
+  IntColumn get paperStyle =>
+      intEnum<PaperStyle>().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
@@ -65,14 +89,16 @@ class TaskNoteLinks extends Table {
   TextColumn get noteId =>
       text().references(Notes, #id, onDelete: KeyAction.cascade)();
   DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {taskId, noteId},
-      ];
+    {taskId, noteId},
+  ];
 }
 
 /// One pen stroke, stored as vector points (JSON) so ink stays crisp at any
@@ -86,13 +112,16 @@ class InkStrokes extends Table {
   TextColumn get pointsJson => text()();
   IntColumn get color => integer()();
   RealColumn get strokeWidth => real().withDefault(const Constant(4.0))();
+  IntColumn get tool => intEnum<InkTool>().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Tasks, Notes, InkStrokes, TaskNoteLinks])
+@DriftDatabase(tables: [Tasks, Notes, InkStrokes, TaskNoteLinks, Subtasks])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -100,22 +129,44 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.addColumn(notes, notes.contentPreview);
-            await m.addColumn(notes, notes.ocrText);
-            await m.createTable(taskNoteLinks);
-          }
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(notes, notes.contentPreview);
+        await m.addColumn(notes, notes.ocrText);
+        await m.createTable(taskNoteLinks);
+      }
+      if (from < 3) {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await customStatement(
+          'ALTER TABLE task_note_links ADD COLUMN updated_at '
+          'INTEGER NOT NULL DEFAULT $now',
+        );
+        await m.addColumn(taskNoteLinks, taskNoteLinks.isDeleted);
+        await customStatement(
+          'ALTER TABLE ink_strokes ADD COLUMN updated_at '
+          'INTEGER NOT NULL DEFAULT $now',
+        );
+        await m.addColumn(inkStrokes, inkStrokes.isDeleted);
+      }
+      if (from < 4) {
+        await m.addColumn(tasks, tasks.completedAt);
+        await m.addColumn(tasks, tasks.recurrence);
+        await m.addColumn(tasks, tasks.tags);
+        await m.addColumn(notes, notes.tags);
+        await m.addColumn(notes, notes.paperStyle);
+        await m.addColumn(inkStrokes, inkStrokes.tool);
+        await m.createTable(subtasks);
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }
 
 LazyDatabase _openConnection() {

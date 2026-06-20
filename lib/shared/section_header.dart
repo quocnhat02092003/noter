@@ -40,8 +40,7 @@ class SectionHeader extends StatelessWidget {
           if (count != null) ...[
             const Gap(Insets.sm),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHigh,
                 borderRadius: Radii.brPill,

@@ -8,7 +8,9 @@ import '../../../data/local/database.dart';
 import '../../../data/providers.dart';
 import '../../../shared/animated_check.dart';
 import '../../../shared/context_badge.dart';
+import '../../../shared/tags.dart';
 import '../task_editor_sheet.dart';
+import '../task_providers.dart';
 
 /// A task as a soft, lifted card: a context-colored accent rail, an animated
 /// completion control, the title, and a compact meta row (context, due, note).
@@ -22,9 +24,8 @@ class TaskTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final done = task.status.isDone;
-    final overdue = !done &&
-        task.dueAt != null &&
-        task.dueAt!.isBefore(DateTime.now());
+    final overdue =
+        !done && task.dueAt != null && task.dueAt!.isBefore(DateTime.now());
     final accent = task.context.color;
 
     return Padding(
@@ -39,8 +40,10 @@ class TaskTile extends ConsumerWidget {
             color: theme.colorScheme.errorContainer,
             borderRadius: Radii.brLg,
           ),
-          child: Icon(Icons.delete_outline_rounded,
-              color: theme.colorScheme.onErrorContainer),
+          child: Icon(
+            Icons.delete_outline_rounded,
+            color: theme.colorScheme.onErrorContainer,
+          ),
         ),
         onDismissed: (_) =>
             ref.read(taskRepositoryProvider).softDelete(task.id),
@@ -57,7 +60,9 @@ class TaskTile extends ConsumerWidget {
                 decoration: BoxDecoration(
                   borderRadius: Radii.brLg,
                   border: Border.all(
-                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.5,
+                    ),
                   ),
                 ),
                 child: IntrinsicHeight(
@@ -81,25 +86,24 @@ class TaskTile extends ConsumerWidget {
                               const Gap(Insets.sm),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding:
-                                          const EdgeInsets.only(top: 2),
+                                      padding: const EdgeInsets.only(top: 2),
                                       child: Text(
                                         task.title,
                                         style: theme.textTheme.bodyLarge
                                             ?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          decoration: done
-                                              ? TextDecoration.lineThrough
-                                              : null,
-                                          color: done
-                                              ? theme.colorScheme
-                                                  .onSurfaceVariant
-                                              : null,
-                                        ),
+                                              fontWeight: FontWeight.w600,
+                                              decoration: done
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                              color: done
+                                                  ? theme
+                                                        .colorScheme
+                                                        .onSurfaceVariant
+                                                  : null,
+                                            ),
                                       ),
                                     ),
                                     const Gap(Insets.sm),
@@ -115,14 +119,24 @@ class TaskTile extends ConsumerWidget {
                                             due: task.dueAt!,
                                             overdue: overdue,
                                           ),
-                                        if ((task.note ?? '')
-                                            .trim()
-                                            .isNotEmpty)
+                                        if (task.recurrence != Recurrence.none)
+                                          Icon(
+                                            Icons.repeat_rounded,
+                                            size: 15,
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                        _SubtaskMeta(taskId: task.id),
+                                        for (final t in parseTags(task.tags))
+                                          _TagChip(label: t),
+                                        if ((task.note ?? '').trim().isNotEmpty)
                                           Icon(
                                             Icons.notes_rounded,
                                             size: 15,
                                             color: theme
-                                                .colorScheme.onSurfaceVariant,
+                                                .colorScheme
+                                                .onSurfaceVariant,
                                           ),
                                       ],
                                     ),
@@ -159,8 +173,9 @@ class _DueChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color =
-        overdue ? theme.colorScheme.error : theme.colorScheme.onSurfaceVariant;
+    final color = overdue
+        ? theme.colorScheme.error
+        : theme.colorScheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -192,6 +207,67 @@ class _DueChip extends StatelessWidget {
   }
 }
 
+/// Compact "✓ 2/5" subtask progress, hidden when a task has no subtasks.
+class _SubtaskMeta extends ConsumerWidget {
+  const _SubtaskMeta({required this.taskId});
+  final String taskId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final subs = ref.watch(subtasksProvider(taskId)).valueOrNull ?? const [];
+    if (subs.isEmpty) return const SizedBox.shrink();
+    final done = subs.where((s) => s.isDone).length;
+    final theme = Theme.of(context);
+    final complete = done == subs.length;
+    final color = complete
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          complete
+              ? Icons.check_circle_rounded
+              : Icons.checklist_rtl_rounded,
+          size: 14,
+          color: color,
+        ),
+        const Gap(3),
+        Text(
+          '$done/${subs.length}',
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TagChip extends StatelessWidget {
+  const _TagChip({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: Radii.brPill,
+      ),
+      child: Text(
+        '#$label',
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
 class _PriorityFlag extends StatelessWidget {
   const _PriorityFlag({required this.priority});
 
@@ -213,9 +289,9 @@ class _PriorityFlag extends StatelessWidget {
           Text(
             priority.label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: priority.color,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: priority.color,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

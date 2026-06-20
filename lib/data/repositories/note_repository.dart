@@ -3,13 +3,15 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/enums.dart';
 import '../local/database.dart';
+import '../remote/sync_service.dart';
 
 /// Persistence for text notes and hand-drawn ink notes.
 class NoteRepository {
-  NoteRepository(this._db, this._uuid);
+  NoteRepository(this._db, this._uuid, [this._sync]);
 
   final AppDatabase _db;
   final Uuid _uuid;
+  final SyncService? _sync;
 
   Stream<List<NoteRow>> watchNotes({TaskContext? context}) {
     final query = _db.select(_db.notes)
@@ -24,8 +26,15 @@ class NoteRepository {
   }
 
   Future<NoteRow?> getById(String id) {
-    return (_db.select(_db.notes)..where((n) => n.id.equals(id)))
-        .getSingleOrNull();
+    return (_db.select(
+      _db.notes,
+    )..where((n) => n.id.equals(id))).getSingleOrNull();
+  }
+
+  Stream<NoteRow?> watchNote(String id) {
+    return (_db.select(
+      _db.notes,
+    )..where((n) => n.id.equals(id))).watchSingleOrNull();
   }
 
   /// Full-text-ish search over title, plain-text preview and OCR'd handwriting.
@@ -35,10 +44,12 @@ class NoteRepository {
     final like = '%$q%';
     return (_db.select(_db.notes)
           ..where((n) => n.isDeleted.equals(false))
-          ..where((n) =>
-              n.title.like(like) |
-              n.contentPreview.like(like) |
-              n.ocrText.like(like))
+          ..where(
+            (n) =>
+                n.title.like(like) |
+                n.contentPreview.like(like) |
+                n.ocrText.like(like),
+          )
           ..orderBy([
             (n) =>
                 OrderingTerm(expression: n.updatedAt, mode: OrderingMode.desc),
@@ -54,7 +65,9 @@ class NoteRepository {
   }) async {
     final now = DateTime.now();
     final id = _uuid.v4();
-    await _db.into(_db.notes).insert(
+    await _db
+        .into(_db.notes)
+        .insert(
           NotesCompanion.insert(
             id: id,
             title: Value(title),
@@ -65,6 +78,7 @@ class NoteRepository {
             updatedAt: now,
           ),
         );
+    _sync?.requestSync();
     return id;
   }
 
@@ -79,8 +93,9 @@ class NoteRepository {
     await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(
       NotesCompanion(
         title: title == null ? const Value.absent() : Value(title),
-        contentText:
-            contentText == null ? const Value.absent() : Value(contentText),
+        contentText: contentText == null
+            ? const Value.absent()
+            : Value(contentText),
         contentPreview: contentPreview == null
             ? const Value.absent()
             : Value(contentPreview),
@@ -89,16 +104,15 @@ class NoteRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+    _sync?.requestSync();
   }
 
   /// Cache recognized handwriting text so the ink note becomes searchable.
   Future<void> updateOcrText(String id, String ocrText) async {
     await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(
-      NotesCompanion(
-        ocrText: Value(ocrText),
-        updatedAt: Value(DateTime.now()),
-      ),
+      NotesCompanion(ocrText: Value(ocrText), updatedAt: Value(DateTime.now())),
     );
+    _sync?.requestSync();
   }
 
   Future<void> softDelete(String id) async {
@@ -108,6 +122,7 @@ class NoteRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+    _sync?.requestSync();
   }
 
   // ---- Ink strokes ----
@@ -115,49 +130,103 @@ class NoteRepository {
   Stream<List<InkStrokeRow>> watchStrokes(String noteId) {
     return (_db.select(_db.inkStrokes)
           ..where((s) => s.noteId.equals(noteId))
+          ..where((s) => s.isDeleted.equals(false))
           ..orderBy([(s) => OrderingTerm(expression: s.createdAt)]))
         .watch();
   }
 
-  Future<void> addStroke({
+  /// Insert a stroke and return its new id (so undo/redo can track it).
+  Future<String> addStroke({
     required String noteId,
     required String pointsJson,
     required int color,
     required double strokeWidth,
+    InkTool tool = InkTool.pen,
   }) async {
-    await _db.into(_db.inkStrokes).insert(
+    final id = _uuid.v4();
+    await _db
+        .into(_db.inkStrokes)
+        .insert(
           InkStrokesCompanion.insert(
-            id: _uuid.v4(),
+            id: id,
             noteId: noteId,
             pointsJson: pointsJson,
             color: color,
             strokeWidth: Value(strokeWidth),
+            tool: Value(tool),
             createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
           ),
         );
     await _touch(noteId);
+    _sync?.requestSync();
+    return id;
   }
 
-  /// Remove the most recently added stroke (undo).
-  Future<void> removeLastStroke(String noteId) async {
-    final last = await (_db.select(_db.inkStrokes)
+  /// Soft-delete a specific stroke (eraser / undo of an add).
+  Future<void> softDeleteStroke(String strokeId, String noteId) async {
+    await (_db.update(_db.inkStrokes)..where((s) => s.id.equals(strokeId)))
+        .write(
+          InkStrokesCompanion(
+            isDeleted: const Value(true),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+    await _touch(noteId);
+    _sync?.requestSync();
+  }
+
+  /// Restore a previously soft-deleted stroke (redo / undo of an erase).
+  Future<void> restoreStroke(String strokeId, String noteId) async {
+    await (_db.update(_db.inkStrokes)..where((s) => s.id.equals(strokeId)))
+        .write(
+          InkStrokesCompanion(
+            isDeleted: const Value(false),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+    await _touch(noteId);
+    _sync?.requestSync();
+  }
+
+  /// Most recently added live stroke, used as an undo fallback when the
+  /// in-session history is empty.
+  Future<InkStrokeRow?> latestStroke(String noteId) {
+    return (_db.select(_db.inkStrokes)
           ..where((s) => s.noteId.equals(noteId))
+          ..where((s) => s.isDeleted.equals(false))
           ..orderBy([
-            (s) => OrderingTerm(expression: s.createdAt, mode: OrderingMode.desc)
+            (s) => OrderingTerm(
+              expression: s.createdAt,
+              mode: OrderingMode.desc,
+            ),
           ])
           ..limit(1))
         .getSingleOrNull();
-    if (last != null) {
-      await (_db.delete(_db.inkStrokes)..where((s) => s.id.equals(last.id)))
-          .go();
-      await _touch(noteId);
-    }
+  }
+
+  /// Set the ruled-paper background for an ink note.
+  Future<void> setPaperStyle(String noteId, PaperStyle style) async {
+    await (_db.update(_db.notes)..where((n) => n.id.equals(noteId))).write(
+      NotesCompanion(
+        paperStyle: Value(style),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+    _sync?.requestSync();
   }
 
   Future<void> clearStrokes(String noteId) async {
-    await (_db.delete(_db.inkStrokes)..where((s) => s.noteId.equals(noteId)))
-        .go();
+    await (_db.update(
+      _db.inkStrokes,
+    )..where((s) => s.noteId.equals(noteId))).write(
+      InkStrokesCompanion(
+        isDeleted: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
     await _touch(noteId);
+    _sync?.requestSync();
   }
 
   Future<void> _touch(String noteId) async {

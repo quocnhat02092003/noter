@@ -36,8 +36,10 @@ class _NoteLinksSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Công việc liên kết',
-              style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            'Công việc liên kết',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 12),
           linked.when(
             loading: () => const Padding(
@@ -49,8 +51,10 @@ class _NoteLinksSheet extends ConsumerWidget {
               if (tasks.isEmpty) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text('Chưa liên kết công việc nào.',
-                      style: Theme.of(context).textTheme.bodyMedium),
+                  child: Text(
+                    'Chưa liên kết công việc nào.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 );
               }
               return Column(
@@ -59,8 +63,11 @@ class _NoteLinksSheet extends ConsumerWidget {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(t.context.icon, color: t.context.color),
-                      title: Text(t.title,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      title: Text(
+                        t.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       subtitle: Text(t.context.label),
                       trailing: IconButton(
                         tooltip: 'Bỏ liên kết',
@@ -111,7 +118,9 @@ class _NoteLinksSheet extends ConsumerWidget {
     if (!context.mounted) return;
     final title = await _promptTitle(context);
     if (title == null || title.trim().isEmpty) return;
-    final taskId = await ref.read(taskRepositoryProvider).create(
+    final taskId = await ref
+        .read(taskRepositoryProvider)
+        .create(
           title: title.trim(),
           context: note?.context ?? TaskContext.personal,
         );
@@ -142,8 +151,11 @@ Future<TaskRow?> _pickTask(BuildContext context, WidgetRef ref) {
             for (final t in tasks)
               ListTile(
                 leading: Icon(t.context.icon, color: t.context.color),
-                title:
-                    Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                title: Text(
+                  t.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 subtitle: Text(t.context.label),
                 onTap: () => Navigator.of(context).pop(t),
               ),
@@ -168,11 +180,13 @@ Future<String?> _promptTitle(BuildContext context) {
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Huỷ')),
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Huỷ'),
+        ),
         FilledButton(
-            onPressed: () => Navigator.of(context).pop(ctrl.text),
-            child: const Text('Tạo')),
+          onPressed: () => Navigator.of(context).pop(ctrl.text),
+          child: const Text('Tạo'),
+        ),
       ],
     ),
   );

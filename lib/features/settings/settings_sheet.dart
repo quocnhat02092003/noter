@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/design.dart';
 import '../../app/theme_controller.dart';
 
-/// Lightweight settings surface. For now it owns appearance (theme mode); it's
-/// the natural home for future preferences (default context, reminders, sync).
 Future<void> showSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -25,7 +23,11 @@ class _SettingsSheet extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          Insets.gutter, Insets.xs, Insets.gutter, Insets.xxxl),
+        Insets.gutter,
+        Insets.xs,
+        Insets.gutter,
+        Insets.xxxl,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +58,7 @@ class _SettingsSheet extends ConsumerWidget {
                 ref.read(themeModeProvider.notifier).set(s.first),
           ),
           const Gap(Insets.xl),
-          _InfoRow(
+          const _InfoRow(
             icon: Icons.bolt_outlined,
             label: 'Phiên bản',
             value: 'Noter 1.0.0',
@@ -89,8 +91,9 @@ class _InfoRow extends StatelessWidget {
         const Spacer(),
         Text(
           value,
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );

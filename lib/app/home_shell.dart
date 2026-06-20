@@ -8,6 +8,7 @@ import '../features/notes/notes_screen.dart';
 import '../features/tasks/task_editor_sheet.dart';
 import '../features/tasks/tasks_screen.dart';
 import '../features/tasks/today_screen.dart';
+import '../features/user/user_screen.dart';
 import 'design.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -20,7 +21,12 @@ class HomeShell extends ConsumerStatefulWidget {
 class _HomeShellState extends ConsumerState<HomeShell> {
   int _index = 0;
 
-  static const _pages = [TodayScreen(), TasksScreen(), NotesScreen()];
+  static const _pages = [
+    TodayScreen(),
+    TasksScreen(),
+    NotesScreen(),
+    AccountScreen(),
+  ];
   static const _destinations = [
     _NavDestination(
       icon: Icons.wb_sunny_outlined,
@@ -36,6 +42,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       icon: Icons.note_alt_outlined,
       selectedIcon: Icons.note_alt_rounded,
       label: 'Ghi chú',
+    ),
+    _NavDestination(
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+      label: 'Tài khoản',
     ),
   ];
 
@@ -56,6 +67,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final onNotes = _index == 2;
+    // The account tab has no quick-create action, so the FAB is hidden there.
+    final showFab = _index != 3;
 
     return Scaffold(
       extendBody: true,
@@ -65,22 +78,24 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             _TabView(active: i == _index, child: _pages[i]),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _onFab,
-        tooltip: onNotes ? 'Ghi chú mới' : 'Công việc mới',
-        child: AnimatedSwitcher(
-          duration: Motion.medium,
-          switchInCurve: Motion.emphasized,
-          transitionBuilder: (child, anim) => ScaleTransition(
-            scale: anim,
-            child: FadeTransition(opacity: anim, child: child),
-          ),
-          child: Icon(
-            onNotes ? Icons.add_rounded : Icons.add_task_rounded,
-            key: ValueKey(onNotes),
-          ),
-        ),
-      ),
+      floatingActionButton: showFab
+          ? FloatingActionButton(
+              onPressed: _onFab,
+              tooltip: onNotes ? 'Ghi chú mới' : 'Công việc mới',
+              child: AnimatedSwitcher(
+                duration: Motion.medium,
+                switchInCurve: Motion.emphasized,
+                transitionBuilder: (child, anim) => ScaleTransition(
+                  scale: anim,
+                  child: FadeTransition(opacity: anim, child: child),
+                ),
+                child: Icon(
+                  onNotes ? Icons.add_rounded : Icons.add_task_rounded,
+                  key: ValueKey(onNotes),
+                ),
+              ),
+            )
+          : null,
       bottomNavigationBar: _BottomNavBar(
         currentIndex: _index,
         destinations: _destinations,

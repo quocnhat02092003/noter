@@ -6,18 +6,13 @@ import 'ink_models.dart';
 
 /// Outcome of a handwriting recognition attempt.
 class HandwritingResult {
-  const HandwritingResult._({
-    required this.supported,
-    this.text,
-    this.error,
-  });
+  const HandwritingResult._({required this.supported, this.text, this.error});
 
   const HandwritingResult.success(String? text)
-      : this._(supported: true, text: text);
-  const HandwritingResult.unsupported()
-      : this._(supported: false);
+    : this._(supported: true, text: text);
+  const HandwritingResult.unsupported() : this._(supported: false);
   const HandwritingResult.failure(String error)
-      : this._(supported: true, error: error);
+    : this._(supported: true, error: error);
 
   final bool supported;
   final String? text;
@@ -39,7 +34,8 @@ class HandwritingRecognizer {
     String languageCode = 'vi',
     List<String> fallbacks = const ['en'],
   }) async {
-    final isMobile = defaultTargetPlatform == TargetPlatform.android ||
+    final isMobile =
+        defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS;
     if (!isMobile) return const HandwritingResult.unsupported();
     if (strokes.isEmpty) return const HandwritingResult.success('');
